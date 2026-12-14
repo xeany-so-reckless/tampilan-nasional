@@ -648,6 +648,13 @@
             const records = plant.days;
 
             // Grafik garis harian
+            const nilaiHarian = records.map(r => Number((Number(r.final_yield_persen) * 100).toFixed(2)));
+            const nilaiMin = Math.min(...nilaiHarian);
+            const nilaiMax = Math.max(...nilaiHarian);
+            const jarak = Math.max((nilaiMax - nilaiMin) * 0.25, 0.5);
+            const sumbuMin = Math.max(0, Math.floor((nilaiMin - jarak) * 2) / 2); // dibulatkan per 0,5
+            const sumbuMax = Math.ceil((nilaiMax + jarak) * 2) / 2;
+
             const trendCtx = document.getElementById('dailyYieldTrendChart').getContext('2d');
             if (dailyTrendChartInstance) dailyTrendChartInstance.destroy();
 
@@ -657,7 +664,7 @@
                     labels: records.map(r => `Tgl ${parseInt(r.tanggal.slice(8, 10), 10)}`),
                     datasets: [{
                         label: 'Final Yield Harian (%)',
-                        data: records.map(r => Number((Number(r.final_yield_persen) * 100).toFixed(2))),
+                        data: nilaiHarian,
                         borderColor: 'rgba(37, 99, 235, 1)',
                         backgroundColor: 'rgba(37, 99, 235, 0.1)',
                         borderWidth: 2.5,
@@ -672,7 +679,7 @@
                     maintainAspectRatio: false,
                     scales: {
                         x: { grid: { display: false }, ticks: { font: { size: 10 }, maxTicksLimit: 10 } },
-                        y: { min: 0, max: 105, grid: { color: 'rgba(241, 245, 249, 1)' }, ticks: { font: { size: 10 } } }
+                        y: { min: sumbuMin, max: sumbuMax, grid: { color: 'rgba(241, 245, 249, 1)' }, ticks: { font: { size: 10 }, callback: v => nf(v, 2) + '%' } }
                     },
                     plugins: {
                         legend: { display: false },
